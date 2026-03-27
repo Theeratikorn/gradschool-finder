@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - GradSchool Finder{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-user">
+            <div class="user-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <h3>{{ user.username }}</h3>
+            <p>{{ user.full_name or 'Set up your profile' }}</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="#saved" class="nav-item active"><i class="fas fa-bookmark"></i> Saved Labs</a>
+            <a href="#applications" class="nav-item"><i class="fas fa-paper-plane"></i> Applications</a>
+            <a href="#profile" class="nav-item"><i class="fas fa-user-edit"></i> Profile</a>
+        </nav>
+        
+        <div class="sidebar-stats">
+            <div class="stat">
+                <span class="stat-value">{{ saved_labs|length }}</span>
+                <span class="stat-label">Saved</span>
+            </div>
+            <div class="stat">
+                <span class="stat-value">{{ applications|length }}</span>
+                <span class="stat-label">Applied</span>
+            </div>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="dashboard-content">
+        <!-- Saved Labs Section -->
+        <section id="saved" class="dashboard-section">
+            <div class="section-header">
+                <h2><i class="fas fa-bookmark"></i> Saved Laboratories</h2>
+            </div>
+            
+            {% if saved_labs %}
+            <div class="saved-labs-grid">
+                {% for lab in saved_labs %}
+                <div class="saved-lab-card">
+                    <div class="saved-lab-header">
+                        <span class="lab-area">{{ lab.research_area }}</span>
+                        <button class="btn-remove" onclick="unsaveLab({{ lab.id }})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <h3>{{ lab.name_en }}</h3>
+                    <p class="professor"><i class="fas fa-user"></i> {{ lab.professor }}</p>
+                    <p class="department">{{ lab.department }}</p>
+                    {% if lab.notes %}
+                    <p class="notes"><i class="fas fa-sticky-note"></i> {{ lab.notes }}</p>
+                    {% endif %}
+                    <div class="saved-lab-actions">
+                        <a href="/lab/{{ lab.id }}" class="btn btn-primary btn-sm">View Details</a>
+                        <button class="btn btn-outline btn-sm" onclick="addApplication({{ lab.id }})">
+                            Track Application
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-bookmark"></i>
+                <h3>No saved labs yet</h3>
+                <p>Start exploring labs and save your favorites!</p>
+                <a href="/labs" class="btn btn-primary">Browse Labs</a>
+            </div>
+            {% endif %}
+        </section>
+        
+        <!-- Applications Section -->
+        <section id="applications" class="dashboard-section">
+            <div class="section-header">
+                <h2><i class="fas fa-paper-plane"></i> Application Tracker</h2>
+            </div>
+            
+            {% if applications %}
+            <div class="applications-timeline">
+                {% for app in applications %}
+                <div class="application-card">
+                    <div class="app-status status-{{ app.status }}">
+                        {{ app.status }}
+                    </div>
+                    <div class="app-info">
+                        <h4>{{ app.lab_name }}</h4>
+                        <p>{{ app.program_type }} | {{ app.intake }} | {{ app.schedule }}</p>
+                        {% if app.deadline %}
+                        <p class="deadline"><i class="fas fa-calendar"></i> Deadline: {{ app.deadline }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-paper-plane"></i>
+                <h3>No applications tracked</h3>
+                <p>Track your application progress here</p>
+            </div>
+            {% endif %}
+        </section>
+        
+        <!-- Profile Section -->
+        <section id="profile" class="dashboard-section">
+            <div class="section-header">
+                <h2><i class="fas fa-user-edit"></i> Profile Settings</h2>
+            </div>
+            
+            <form class="profile-form" onsubmit="updateProfile(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="full_name" value="{{ user.full_name or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Education Level</label>
+                        <select name="education_level">
+                            <option value="">Select...</option>
+                            <option value="bachelor" {% if user.education_level == 'bachelor' %}selected{% endif %}>Bachelor</option>
+                            <option value="master" {% if user.education_level == 'master' %}selected{% endif %}>Master</option>
+                            <option value="phd" {% if user.education_level == 'phd' %}selected{% endif %}>PhD</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>GPA</label>
+                        <input type="number" step="0.01" name="gpa" value="{{ user.gpa or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>TOEFL Score</label>
+                        <input type="number" name="toefl_score" value="{{ user.toefl_score or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>IELTS Score</label>
+                        <input type="number" step="0.5" name="ielts_score" value="{{ user.ielts_score or '' }}">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>JLPT Level</label>
+                        <select name="jlpt_level">
+                            <option value="">Not taken</option>
+                            <option value="N1" {% if user.jlpt_level == 'N1' %}selected{% endif %}>N1</option>
+                            <option value="N2" {% if user.jlpt_level == 'N2' %}selected{% endif %}>N2</option>
+                            <option value="N3" {% if user.jlpt_level == 'N3' %}selected{% endif %}>N3</option>
+                            <option value="N4" {% if user.jlpt_level == 'N4' %}selected{% endif %}>N4</option>
+                            <option value="N5" {% if user.jlpt_level == 'N5' %}selected{% endif %}>N5</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Research Interests</label>
+                    <input type="text" name="interests" value="{{ user.interests or '' }}" 
+                           placeholder="e.g. polymer, catalysis, green chemistry">
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </form>
+        </section>
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function unsaveLab(labId) {
+    if (!confirm('Remove this lab from saved?')) return;
+    
+    const res = await fetch(`/api/unsave_lab/${labId}`, { method: 'POST' });
+    const data = await res.json();
+    
+    if (data.success) {
+        location.reload();
+    }
+}
+
+async function updateProfile(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData);
+    
+    const res = await fetch('/api/update_profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    });
+    
+    if (res.ok) {
+        alert('Profile updated!');
+    }
+}
+
+function addApplication(labId) {
+    // Simple prompt for now
+    const status = prompt('Application status (planning/documents/submitted/result):', 'planning');
+    if (status) {
+        fetch('/api/add_application', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                lab_id: labId,
+                status: status
+            })
+        }).then(() => location.reload());
+    }
+}
+</script>
+{% endblock %}

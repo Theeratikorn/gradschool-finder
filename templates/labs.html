@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Labs - GradSchool Finder{% endblock %}
+
+{% block content %}
+<div class="labs-page">
+    <div class="labs-header">
+        <h1><i class="fas fa-flask"></i> Browse Laboratories</h1>
+        <p>{{ labs|length }} labs found</p>
+    </div>
+    
+    <!-- Search & Filters -->
+    <div class="search-filters">
+        <form class="search-form" method="GET">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" name="search" value="{{ current_filters.search }}" 
+                       placeholder="Search by name, professor, keywords...">
+            </div>
+            
+            <div class="filter-row">
+                <select name="area">
+                    <option value="">All Research Areas</option>
+                    {% for area in areas %}
+                    <option value="{{ area }}" {% if current_filters.area == area %}selected{% endif %}>
+                        {{ area }}
+                    </option>
+                    {% endfor %}
+                </select>
+                
+                <select name="department">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept }}" {% if current_filters.dept == dept %}selected{% endif %}>
+                        {{ dept }}
+                    </option>
+                    {% endfor %}
+                </select>
+                
+                <select name="language">
+                    <option value="">All Languages</option>
+                    <option value="english" {% if current_filters.lang == 'english' %}selected{% endif %}>English Available</option>
+                </select>
+                
+                <button type="submit" class="btn btn-primary">Apply Filters</button>
+                <a href="/labs" class="btn btn-outline">Clear</a>
+            </div>
+        </form>
+        
+        <!-- Match by Interests -->
+        <div class="match-section">
+            <h3><i class="fas fa-magic"></i> Find by Interests</h3>
+            <div class="match-input">
+                <input type="text" id="matchInterests" placeholder="Enter your interests: polymer, catalysis, etc.">
+                <button onclick="findMatches()" class="btn btn-secondary">Find Matches</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Labs Grid -->
+    <div class="labs-grid">
+        {% for lab in labs %}
+        <div class="lab-card" data-lab-id="{{ lab.id }}">
+            <div class="lab-header">
+                <span class="lab-area">{{ lab.research_area }}</span>
+                {% if lab.language == 'english' %}
+                <span class="lab-lang"><i class="fas fa-globe"></i> English</span>
+                {% endif %}
+            </div>
+            
+            <h3 class="lab-name">{{ lab.name_en }}</h3>
+            
+            <p class="lab-professor">
+                <i class="fas fa-user"></i> {{ lab.professor }}
+            </p>
+            
+            <p class="lab-dept">{{ lab.department }}</p>
+            
+            <p class="lab-desc">{{ lab.description[:120] }}...</p>
+            
+            <div class="lab-keywords">
+                {% for kw in lab.keywords.split(',')[:4] %}
+                <span class="keyword">{{ kw.strip() }}</span>
+                {% endfor %}
+            </div>
+            
+            <div class="lab-actions">
+                <a href="/lab/{{ lab.id }}" class="btn btn-primary">View Details</a>
+                {% if user %}
+                <button class="btn btn-outline btn-icon save-btn" onclick="toggleSave({{ lab.id }})">
+                    <i class="far fa-bookmark"></i>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if not labs %}
+    <div class="empty-state">
+        <i class="fas fa-search"></i>
+        <h3>No labs found</h3>
+        <p>Try adjusting your search or filters</p>
+        <a href="/labs" class="btn btn-primary">Clear Filters</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function findMatches() {
+    const interests = document.getElementById('matchInterests').value;
+    if (!interests.trim()) return;
+    
+    const res = await fetch('/api/match', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ interests: interests })
+    });
+    
+    const data = await res.json();
+    
+    // Highlight matches
+    document.querySelectorAll('.lab-card').forEach(card => {
+        card.style.display = 'none';
+    });
+    
+    data.matches.forEach(lab => {
+        const card = document.querySelector(`[data-lab-id="${lab.id}"]`);
+        if (card) {
+            card.style.display = 'block';
+            card.querySelector('.lab-name').innerHTML += ` <span class="match-badge">Match: ${lab.match_score}</span>`;
+        }
+    });
+    
+    alert(`Found ${data.total} matching labs!`);
+}
+
+async function toggleSave(labId) {
+    const btn = event.target.closest('.save-btn');
+    const icon = btn.querySelector('i');
+    
+    if (icon.classList.contains('fas')) {
+        // Unsave
+        await fetch(`/api/unsave_lab/${labId}`, { method: 'POST' });
+        icon.classList.remove('fas');
+        icon.classList.add('far');
+    } else {
+        // Save
+        await fetch(`/api/save_lab/${labId}`, { 
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+        });
+        icon.classList.remove('far');
+        icon.classList.add('fas');
+    }
+}
+</script>
+{% endblock %}

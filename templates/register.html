@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign up - GradSchool Finder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .register-container {
+            width: 100%;
+            max-width: 520px;
+        }
+
+        .register-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+
+        .register-header {
+            background: linear-gradient(135deg, #0A66C2 0%, #004182 100%);
+            color: white;
+            padding: 40px 40px 50px;
+            text-align: center;
+            position: relative;
+        }
+
+        .register-header::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: white;
+            border-radius: 50% 50% 0 0;
+        }
+
+        .register-header i {
+            font-size: 3.5rem;
+            margin-bottom: 16px;
+        }
+
+        .register-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .register-header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .register-body {
+            padding: 50px 40px 40px;
+        }
+
+        .form-step {
+            display: none;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #191919;
+            font-size: 0.95rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 1rem;
+        }
+
+        .input-wrapper input,
+        .input-wrapper select {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .input-wrapper input:focus,
+        .input-wrapper select:focus {
+            outline: none;
+            border-color: #0A66C2;
+            box-shadow: 0 0 0 4px rgba(10, 102, 194, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0A66C2 0%, #004182 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(10, 102, 194, 0.3);
+        }
+
+        .btn-secondary {
+            background: #F3F2EF;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #E8E8E8;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+
+        .step-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #E0E0E0;
+            transition: all 0.3s;
+        }
+
+        .step-dot.active {
+            background: #0A66C2;
+            width: 32px;
+            border-radius: 5px;
+        }
+
+        .step-title {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .step-title h2 {
+            color: #191919;
+            font-size: 1.3rem;
+            margin-bottom: 4px;
+        }
+
+        .step-title p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .interests-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .interest-chip {
+            padding: 10px 14px;
+            border: 2px solid #E0E0E0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .interest-chip:hover {
+            border-color: #70B5F9;
+            background: #F0F7FF;
+        }
+
+        .interest-chip.selected {
+            border-color: #0A66C2;
+            background: #0A66C2;
+            color: white;
+        }
+
+        .interest-chip input {
+            display: none;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #E0E0E0;
+        }
+
+        .login-link p {
+            color: #666;
+        }
+
+        .login-link a {
+            color: #0A66C2;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .password-strength {
+            height: 4px;
+            background: #E0E0E0;
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s;
+        }
+
+        .strength-weak { width: 33%; background: #DC3545; }
+        .strength-medium { width: 66%; background: #FFC107; }
+        .strength-strong { width: 100%; background: #28A745; }
+
+        @media (max-width: 480px) {
+            .register-body {
+                padding: 40px 24px 30px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .interests-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-card">
+            <div class="register-header">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>Join GradSchool Finder</h1>
+                <p>Start your journey to graduate school in Japan</p>
+            </div>
+            
+            <div class="register-body">
+                <div class="step-indicator">
+                    <div class="step-dot active" data-step="1"></div>
+                    <div class="step-dot" data-step="2"></div>
+                    <div class="step-dot" data-step="3"></div>
+                </div>
+                
+                <form method="POST" id="registerForm">
+                    <!-- Step 1: Account -->
+                    <div class="form-step active" data-step="1">
+                        <div class="step-title">
+                            <h2>Create Your Account</h2>
+                            <p>Basic information to get started</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Username</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-at"></i>
+                                <input type="text" name="username" required placeholder="yourname" minlength="3">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Email</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" name="email" required placeholder="your@email.com">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Password</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" name="password" required placeholder="••••••••" minlength="6" id="passwordInput">
+                            </div>
+                            <div class="password-strength">
+                                <div class="strength-bar" id="strengthBar"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-primary" onclick="nextStep(1)">
+                                Next <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Profile -->
+                    <div class="form-step" data-step="2">
+                        <div class="step-title">
+                            <h2>Your Profile</h2>
+                            <p>Tell us about yourself</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-user"></i>
+                                <input type="text" name="full_name" placeholder="Your full name">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Education Level</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-graduation-cap"></i>
+                                    <select name="education_level">
+                                        <option value="">Select...</option>
+                                        <option value="bachelor">Bachelor</option>
+                                        <option value="master">Master's</option>
+                                        <option value="phd">PhD</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>GPA</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-star"></i>
+                                    <input type="number" step="0.01" name="gpa" placeholder="3.50" min="0" max="4">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>TOEFL Score</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-language"></i>
+                                    <input type="number" name="toefl_score" placeholder="90">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>IELTS Score</label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-language"></i>
+                                    <input type="number" step="0.5" name="ielts_score" placeholder="7.0">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-secondary" onclick="prevStep(2)">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </button>
+                            <button type="button" class="btn btn-primary" onclick="nextStep(2)">
+                                Next <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 3: Interests -->
+                    <div class="form-step" data-step="3">
+                        <div class="step-title">
+                            <h2>Research Interests</h2>
+                            <p>Select areas you're interested in</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>What interests you?</label>
+                            <div class="interests-grid">
+                                <label class="interest-chip">
+                                    <input type="checkbox" name="interests" value="Organic Chemistry">
+                                    Organic
+                                </label>
+                                <label class="interest-chip">
+                                    <input type="checkbox" name="interests" value="Inorganic Chemistry">
+                                    Inorganic
+                                </label>
+                                <label class="interest-chip">
+                                    <input type="checkbox" name="interests" value="Physical Chemistry">
+                                    Physical
+                                </label>
+                                <label class="interest-chip">
+                                    <input type="checkbox" name="interests" value="Analytical Chemistry">
+                                    Analytical
+                                </label>
+                                <label class="interest-chip">
+                                    <input type="checkbox" name="interests" value="Materials Chemistry">
+                                    Materials
+                                </label>
+                                <label class="interest-chip">
+                                    <input type="checkbox" name="interests" value="Energy Materials">
+                                    Energy
+                                </label>
+                                <label class="interest-chip">
+                                    <input type="checkbox" name="interests" value="Catalysis">
+                                    Catalysis
+                                </label>
+                                <label class="interest-chip">
+                                    <input type="checkbox" name="interests" value="Biochemistry">
+                                    Biochemistry
+                                </label>
+                                <label class="interest-chip">
+                                    <input type="checkbox" name="interests" value="Environmental Chemistry">
+                                    Environmental
+                                </label>
+                                <label class="interest-chip">
+                                    <input type="checkbox" name="interests" value="Polymer Chemistry">
+                                    Polymer
+                                </label>
+                                <label class="interest-chip">
+                                    <input type="checkbox" name="interests" value="Electrochemistry">
+                                    Electro
+                                </label>
+                                <label class="interest-chip">
+                                    <input type="checkbox" name="interests" value="Photochemistry">
+                                    Photo
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-secondary" onclick="prevStep(3)">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-rocket"></i> Create Account
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                
+                <div class="login-link">
+                    <p>Already have an account? <a href="/login">Log in</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentStep = 1;
+        
+        function nextStep(step) {
+            // Validate current step before moving
+            const currentForm = document.querySelector(`.form-step[data-step="${step}"]`);
+            const inputs = currentForm.querySelectorAll('input[required]');
+            let valid = true;
+            
+            inputs.forEach(input => {
+                if (!input.value) {
+                    input.style.borderColor = '#DC3545';
+                    valid = false;
+                } else {
+                    input.style.borderColor = '#E0E0E0';
+                }
+            });
+            
+            if (!valid) return;
+            
+            // Move to next step
+            document.querySelector(`.form-step[data-step="${step}"]`).classList.remove('active');
+            document.querySelector(`.form-step[data-step="${step + 1}"]`).classList.add('active');
+            
+            // Update indicators
+            document.querySelectorAll('.step-dot').forEach((dot, i) => {
+                if (i < step) {
+                    dot.classList.add('active');
+                }
+            });
+            
+            currentStep = step + 1;
+        }
+        
+        function prevStep(step) {
+            document.querySelector(`.form-step[data-step="${step}"]`).classList.remove('active');
+            document.querySelector(`.form-step[data-step="${step - 1}"]`).classList.add('active');
+            currentStep = step - 1;
+        }
+        
+        // Password strength
+        document.getElementById('passwordInput').addEventListener('input', function(e) {
+            const bar = document.getElementById('strengthBar');
+            const val = e.target.value;
+            
+            bar.className = 'strength-bar';
+            
+            if (val.length < 6) {
+                bar.classList.add('strength-weak');
+            } else if (val.length < 10) {
+                bar.classList.add('strength-medium');
+            } else {
+                bar.classList.add('strength-strong');
+            }
+        });
+        
+        // Interest chips toggle
+        document.querySelectorAll('.interest-chip').forEach(chip => {
+            chip.addEventListener('click', function() {
+                this.classList.toggle('selected');
+                const checkbox = this.querySelector('input');
+                checkbox.checked = !checkbox.checked;
+            });
+        });
+    </script>
+</body>
+</html>

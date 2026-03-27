@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}GradSchool Finder - Find Your Perfect Lab{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>Find Your Perfect Research Lab</h1>
+        <p>Discover chemistry laboratories at Institute of Science Tokyo (Science Tokyo) - formerly Tokyo Institute of Technology</p>
+        
+        <form class="search-box" action="/labs" method="GET">
+            <div class="search-input-group">
+                <i class="fas fa-search"></i>
+                <input type="text" name="search" placeholder="Search by professor, keyword, or research area...">
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">Search Labs</button>
+        </form>
+        
+        <div class="search-tags">
+            <span>Popular:</span>
+            <a href="/labs?area=Organic Chemistry" class="tag">Organic</a>
+            <a href="/labs?area=Materials Chemistry" class="tag">Materials</a>
+            <a href="/labs?area=Energy Materials" class="tag">Energy</a>
+            <a href="/labs?area=Catalysis" class="tag">Catalysis</a>
+            <a href="/labs?area=Biochemistry" class="tag">Biochem</a>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <i class="fas fa-flask"></i>
+            <h3>{{ total_labs }}</h3>
+            <p>Research Labs</p>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-building"></i>
+            <h3>2</h3>
+            <p>Departments</p>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-yen-sign"></i>
+            <h3>3+</h3>
+            <p>Scholarships</p>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-globe"></i>
+            <h3>IGP</h3>
+            <p>English Programs</p>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Labs -->
+<section class="section">
+    <div class="section-header">
+        <h2><i class="fas fa-flask"></i> Recent Laboratories</h2>
+        <a href="/labs" class="btn btn-outline">View All</a>
+    </div>
+    
+    <div class="labs-grid">
+        {% for lab in recent_labs %}
+        <div class="lab-card">
+            <div class="lab-header">
+                <span class="lab-area">{{ lab.research_area }}</span>
+                {% if lab.language == 'english' %}
+                <span class="lab-lang"><i class="fas fa-globe"></i> English</span>
+                {% endif %}
+            </div>
+            <h3 class="lab-name">{{ lab.name_en }}</h3>
+            <p class="lab-professor"><i class="fas fa-user"></i> {{ lab.professor }}</p>
+            <p class="lab-dept">{{ lab.department }}</p>
+            <p class="lab-desc">{{ lab.description[:150] }}...</p>
+            <div class="lab-keywords">
+                {% for kw in lab.keywords.split(',')[:3] %}
+                <span class="keyword">{{ kw.strip() }}</span>
+                {% endfor %}
+            </div>
+            <a href="/lab/{{ lab.id }}" class="btn btn-block">View Details</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Scholarships Section -->
+<section class="section scholarships" id="scholarships">
+    <div class="section-header">
+        <h2><i class="fas fa-yen-sign"></i> Scholarships</h2>
+    </div>
+    
+    <div class="scholarships-grid">
+        {% for sch in scholarships %}
+        <div class="scholarship-card">
+            <div class="sch-header">
+                <span class="sch-provider">{{ sch.provider }}</span>
+                <span class="sch-coverage">{{ sch.coverage }}</span>
+            </div>
+            <h3>{{ sch.name }}</h3>
+            <p class="sch-amount"><i class="fas fa-money-bill"></i> {{ sch.amount }}</p>
+            <p class="sch-deadline"><i class="fas fa-calendar"></i> Deadline: {{ sch.deadline }}</p>
+            <a href="{{ sch.website }}" target="_blank" class="btn btn-outline btn-sm">Learn More</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="section how-it-works">
+    <h2>How It Works</h2>
+    <div class="steps-grid">
+        <div class="step">
+            <div class="step-icon">1</div>
+            <h3>Search Labs</h3>
+            <p>Search by research area, keywords, or professor name</p>
+        </div>
+        <div class="step">
+            <div class="step-icon">2</div>
+            <h3>Match Interests</h3>
+            <p>Our algorithm finds labs that match your interests</p>
+        </div>
+        <div class="step">
+            <div class="step-icon">3</div>
+            <h3>Save & Apply</h3>
+            <p>Save favorite labs and track your applications</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

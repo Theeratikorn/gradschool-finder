@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}{{ lab.name_en }} - GradSchool Finder{% endblock %}
+
+{% block content %}
+<div class="lab-detail-page">
+    <div class="lab-detail-header">
+        <div class="breadcrumb">
+            <a href="/labs">Labs</a> / <span>{{ lab.research_area }}</span>
+        </div>
+        
+        <div class="lab-detail-actions">
+            {% if user %}
+                {% if is_saved %}
+                <button class="btn btn-saved" onclick="toggleSave()">
+                    <i class="fas fa-bookmark"></i> Saved
+                </button>
+                {% else %}
+                <button class="btn btn-primary" onclick="toggleSave()">
+                    <i class="far fa-bookmark"></i> Save Lab
+                </button>
+                {% endif %}
+            {% else %}
+            <a href="/login" class="btn btn-outline">Login to save</a>
+            {% endif %}
+            
+            <a href="{{ lab.website }}" target="_blank" class="btn btn-secondary">
+                <i class="fas fa-external-link-alt"></i> Official Website
+            </a>
+        </div>
+    </div>
+    
+    <div class="lab-detail-content">
+        <div class="lab-main-info">
+            <div class="lab-tags">
+                <span class="lab-area">{{ lab.research_area }}</span>
+                <span class="lab-dept">{{ lab.department }}</span>
+                {% if lab.language == 'english' %}
+                <span class="lab-lang"><i class="fas fa-globe"></i> English Available</span>
+                {% endif %}
+            </div>
+            
+            <h1>{{ lab.name_en }}</h1>
+            <h2 class="lab-name-jp">{{ lab.name_jp }}</h2>
+            
+            <div class="lab-professor-detail">
+                <i class="fas fa-user"></i>
+                <div>
+                    <strong>{{ lab.professor }}</strong>
+                    <p>Principal Investigator</p>
+                </div>
+            </div>
+            
+            <div class="lab-section">
+                <h3><i class="fas fa-book"></i> About the Lab</h3>
+                <p class="lab-description">{{ lab.description }}</p>
+            </div>
+            
+            <div class="lab-section">
+                <h3><i class="fas fa-tasks"></i> What Students Do</h3>
+                <p>{{ lab.student_work }}</p>
+            </div>
+            
+            <div class="lab-section">
+                <h3><i class="fas fa-tags"></i> Keywords</h3>
+                <div class="keywords-list">
+                    {% for kw in lab.keywords.split(',') %}
+                    <span class="keyword">{{ kw.strip() }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <aside class="lab-sidebar">
+            <div class="sidebar-card">
+                <h3><i class="fas fa-info-circle"></i> Quick Info</h3>
+                
+                <div class="info-item">
+                    <span class="info-label">Department</span>
+                    <span class="info-value">{{ lab.department }}</span>
+                </div>
+                
+                <div class="info-item">
+                    <span class="info-label">Research Area</span>
+                    <span class="info-value">{{ lab.research_area }}</span>
+                </div>
+                
+                {% if lab.campus %}
+                <div class="info-item">
+                    <span class="info-label">Campus</span>
+                    <span class="info-value">{{ lab.campus }}</span>
+                </div>
+                {% endif %}
+                
+                {% if lab.building %}
+                <div class="info-item">
+                    <span class="info-label">Building</span>
+                    <span class="info-value">{{ lab.building }}</span>
+                </div>
+                {% endif %}
+                
+                {% if lab.email %}
+                <div class="info-item">
+                    <span class="info-label">Email</span>
+                    <span class="info-value">
+                        <a href="mailto:{{ lab.email }}">{{ lab.email }}</a>
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+            
+            {% if admission_reqs %}
+            <div class="sidebar-card">
+                <h3><i class="fas fa-clipboard-check"></i> Admission Requirements</h3>
+                
+                {% for req in admission_reqs %}
+                <div class="admission-req">
+                    <h4>{{ req.program_type|upper }}</h4>
+                    
+                    {% if req.gpa_min %}
+                    <div class="req-item">
+                        <span>GPA Min</span>
+                        <strong>{{ req.gpa_min }}</strong>
+                    </div>
+                    {% endif %}
+                    
+                    {% if req.toefl_min %}
+                    <div class="req-item">
+                        <span>TOEFL Min</span>
+                        <strong>{{ req.toefl_min }}</strong>
+                    </div>
+                    {% endif %}
+                    
+                    {% if req.jepl_min %}
+                    <div class="req-item">
+                        <span>JLPT Min</span>
+                        <strong>{{ req.jlpt_min }}</strong>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="req-item">
+                        <span>Exam Type</span>
+                        <strong>{{ req.exam_type }}</strong>
+                    </div>
+                    
+                    {% if req.application_end %}
+                    <div class="req-item deadline">
+                        <span>Deadline</span>
+                        <strong>{{ req.application_end }}</strong>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <div class="sidebar-card">
+                <h3><i class="fas fa-link"></i> Official Links</h3>
+                <a href="{{ lab.website }}" target="_blank" class="btn btn-outline btn-block">
+                    <i class="fas fa-globe"></i> Lab Website
+                </a>
+                <a href="https://admissions.isct.ac.jp" target="_blank" class="btn btn-outline btn-block">
+                    <i class="fas fa-graduation-cap"></i> Admissions
+                </a>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const labId = {{ lab.id }};
+let isSaved = {{ 'true' if is_saved else 'false' }};
+
+async function toggleSave() {
+    const btn = event.target.closest('button');
+    
+    if (!isSaved) {
+        const res = await fetch(`/api/save_lab/${labId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+        });
+        const data = await res.json();
+        
+        if (data.success) {
+            btn.innerHTML = '<i class="fas fa-bookmark"></i> Saved';
+            btn.classList.remove('btn-primary');
+            btn.classList.add('btn-saved');
+            isSaved = true;
+        }
+    } else {
+        const res = await fetch(`/api/unsave_lab/${labId}`, { method: 'POST' });
+        
+        btn.innerHTML = '<i class="far fa-bookmark"></i> Save Lab';
+        btn.classList.remove('btn-saved');
+        btn.classList.add('btn-primary');
+        isSaved = false;
+    }
+}
+</script>
+{% endblock %}

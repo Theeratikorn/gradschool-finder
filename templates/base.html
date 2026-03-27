@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}GradSchool Finder{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>GradSchool Finder</span>
+            </a>
+            
+            <ul class="nav-menu">
+                <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="/labs"><i class="fas fa-flask"></i> Labs</a></li>
+                <li><a href="/#scholarships"><i class="fas fa-yen-sign"></i> Scholarships</a></li>
+            </ul>
+            
+            <div class="nav-auth">
+                {% if user %}
+                    <div class="user-menu">
+                        <span class="user-name">{{ user.username }}</span>
+                        <a href="/dashboard" class="btn btn-primary">Dashboard</a>
+                        <a href="/logout" class="btn btn-outline">Logout</a>
+                    </div>
+                {% else %}
+                    <a href="/login" class="btn btn-outline">Log in</a>
+                    <a href="/register" class="btn btn-primary">Sign up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                        <button class="close-alert">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3><i class="fas fa-graduation-cap"></i> GradSchool Finder</h3>
+                <p>Find your perfect research lab in Japan</p>
+            </div>
+            <div class="footer-section">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="https://admissions.isct.ac.jp" target="_blank">Science Tokyo Admissions</a></li>
+                    <li><a href="https://www.isct.ac.jp" target="_blank">Official Website</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <p>Research made easy for Thai students</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 GradSchool Finder - Tokyo Tech Chemistry</p>
+        </div>
+    </footer>
+    
+    {% block extra_js %}{% endblock %}
+    
+    <script>
+        // Close alert buttons
+        document.querySelectorAll('.close-alert').forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.parentElement.remove();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -12,8 +12,9 @@ from models import get_db, init_db, add_sample_scholarships
 import os
 
 app = Flask(__name__)
-app.secret_key = secrets.token_hex(32)
+app.secret_key = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
 app.config['JSON_SORT_KEYS'] = False
+app.config['DEBUG'] = os.environ.get('FLASK_ENV') != 'production'
 
 # Initialize database on startup
 init_db()
@@ -416,4 +417,6 @@ if __name__ == '__main__':
     # Create uploads directory
     os.makedirs('uploads', exist_ok=True)
     
-    app.run(host='0.0.0.0', port=5001, debug=True)
+    port = int(os.environ.get('PORT', 5001))
+    debug = os.environ.get('FLASK_ENV') == 'development'
+    app.run(host='0.0.0.0', port=port, debug=debug)

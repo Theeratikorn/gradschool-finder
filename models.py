@@ -49,6 +49,9 @@ def init_db():
             professor TEXT,
             department TEXT,
             department_id TEXT,
+            faculty TEXT,
+            university TEXT,
+            country TEXT DEFAULT 'Japan',
             research_area TEXT,
             keywords TEXT,  -- comma separated
             description TEXT,

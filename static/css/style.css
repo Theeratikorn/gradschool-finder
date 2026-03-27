@@ -1,5 +1,5 @@
 /* ============================================
-   GradSchool Finder V2 - Professional Style
+   GradMatch - Global Graduate School Finder
    LinkedIn-inspired color scheme
    ============================================ */
 
@@ -1166,4 +1166,88 @@ body {
     .profile-form .form-row {
         grid-template-columns: 1fr;
     }
+}
+
+/* Faculty Cards */
+.faculties-section {
+    background: var(--bg-white);
+}
+
+.faculties-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.faculty-card {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    padding: 24px;
+    border-radius: var(--radius);
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.faculty-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px var(--shadow);
+    color: white;
+}
+
+.faculty-card i {
+    font-size: 32px;
+    opacity: 0.9;
+}
+
+.faculty-card h3 {
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    color: white;
+}
+
+/* Lab faculty tag */
+.lab-faculty {
+    background: var(--secondary);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* Scholarship eligibility */
+.sch-eligibility {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 4px 0;
+}
+
+/* Step icons for how it works */
+.step-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 auto 16px;
+}
+
+/* JP+EN language tag */
+.lab-lang {
+    background: #e8f4ea;
+    color: var(--secondary);
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
 }

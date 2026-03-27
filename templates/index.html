@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}GradSchool Finder - Find Your Perfect Lab{% endblock %}
+{% block title %}GradMatch - Global Graduate School Lab Finder{% endblock %}
 
 {% block content %}
 <!-- Hero Section -->
 <section class="hero">
     <div class="hero-content">
         <h1>Find Your Perfect Research Lab</h1>
-        <p>Discover chemistry laboratories at Institute of Science Tokyo (Science Tokyo) - formerly Tokyo Institute of Technology</p>
+        <p>Discover graduate programs at top universities worldwide — Japan, Korea, USA, UK, and more</p>
         
         <form class="search-box" action="/labs" method="GET">
             <div class="search-input-group">
@@ -19,11 +19,9 @@
         
         <div class="search-tags">
             <span>Popular:</span>
-            <a href="/labs?area=Organic Chemistry" class="tag">Organic</a>
-            <a href="/labs?area=Materials Chemistry" class="tag">Materials</a>
-            <a href="/labs?area=Energy Materials" class="tag">Energy</a>
-            <a href="/labs?area=Catalysis" class="tag">Catalysis</a>
-            <a href="/labs?area=Biochemistry" class="tag">Biochem</a>
+            {% for fac in all_faculties[:5] %}
+            <a href="/labs?faculty={{ fac }}" class="tag">{{ fac }}</a>
+            {% endfor %}
         </div>
     </div>
 </section>
@@ -38,19 +36,36 @@
         </div>
         <div class="stat-card">
             <i class="fas fa-building"></i>
-            <h3>2</h3>
-            <p>Departments</p>
+            <h3>{{ all_faculties|length }}</h3>
+            <p>Faculties</p>
         </div>
         <div class="stat-card">
             <i class="fas fa-yen-sign"></i>
-            <h3>3+</h3>
+            <h3>{{ scholarships|length }}+</h3>
             <p>Scholarships</p>
         </div>
         <div class="stat-card">
             <i class="fas fa-globe"></i>
-            <h3>IGP</h3>
-            <p>English Programs</p>
+            <h3>2+</h3>
+            <p>Countries</p>
         </div>
+    </div>
+</section>
+
+<!-- Faculty Overview -->
+<section class="section faculties-section">
+    <div class="section-header">
+        <h2><i class="fas fa-university"></i> Browse by Faculty</h2>
+        <a href="/labs" class="btn btn-outline">View All Labs</a>
+    </div>
+    
+    <div class="faculties-grid">
+        {% for faculty in all_faculties %}
+        <a href="/labs?faculty={{ faculty|urlencode }}" class="faculty-card">
+            <i class="fas fa-graduation-cap"></i>
+            <h3>{{ faculty }}</h3>
+        </a>
+        {% endfor %}
     </div>
 </section>
 
@@ -66,6 +81,7 @@
         <div class="lab-card">
             <div class="lab-header">
                 <span class="lab-area">{{ lab.research_area }}</span>
+                <span class="lab-faculty">{{ lab.faculty }}</span>
                 {% if lab.language == 'english' %}
                 <span class="lab-lang"><i class="fas fa-globe"></i> English</span>
                 {% endif %}
@@ -101,6 +117,7 @@
             <h3>{{ sch.name }}</h3>
             <p class="sch-amount"><i class="fas fa-money-bill"></i> {{ sch.amount }}</p>
             <p class="sch-deadline"><i class="fas fa-calendar"></i> Deadline: {{ sch.deadline }}</p>
+            <p class="sch-eligibility"><i class="fas fa-user-graduate"></i> {{ sch.eligibility|title }} students</p>
             <a href="{{ sch.website }}" target="_blank" class="btn btn-outline btn-sm">Learn More</a>
         </div>
         {% endfor %}
@@ -113,18 +130,18 @@
     <div class="steps-grid">
         <div class="step">
             <div class="step-icon">1</div>
-            <h3>Search Labs</h3>
-            <p>Search by research area, keywords, or professor name</p>
+            <h3>Browse by Faculty</h3>
+            <p>Search by faculty — Engineering to Literature, Medicine to Law</p>
         </div>
         <div class="step">
             <div class="step-icon">2</div>
-            <h3>Match Interests</h3>
-            <p>Our algorithm finds labs that match your interests</p>
+            <h3>Find Your Lab</h3>
+            <p>Match by research interests, professor, and language</p>
         </div>
         <div class="step">
             <div class="step-icon">3</div>
             <h3>Save & Apply</h3>
-            <p>Save favorite labs and track your applications</p>
+            <p>Save favorites and track your application progress</p>
         </div>
     </div>
 </section>

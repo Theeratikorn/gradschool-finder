@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Browse Labs - GradSchool Finder{% endblock %}
+{% block title %}Browse Labs - GradMatch{% endblock %}
 
 {% block content %}
 <div class="labs-page">
@@ -19,6 +19,15 @@
             </div>
             
             <div class="filter-row">
+                <select name="faculty">
+                    <option value="">All Faculties</option>
+                    {% for fac in faculties %}
+                    <option value="{{ fac }}" {% if current_filters.faculty == fac %}selected{% endif %}>
+                        {{ fac }}
+                    </option>
+                    {% endfor %}
+                </select>
+                
                 <select name="area">
                     <option value="">All Research Areas</option>
                     {% for area in areas %}
@@ -40,6 +49,7 @@
                 <select name="language">
                     <option value="">All Languages</option>
                     <option value="english" {% if current_filters.lang == 'english' %}selected{% endif %}>English Available</option>
+                    <option value="both" {% if current_filters.lang == 'both' %}selected{% endif %}>Japanese + English</option>
                 </select>
                 
                 <button type="submit" class="btn btn-primary">Apply Filters</button>
@@ -51,7 +61,7 @@
         <div class="match-section">
             <h3><i class="fas fa-magic"></i> Find by Interests</h3>
             <div class="match-input">
-                <input type="text" id="matchInterests" placeholder="Enter your interests: polymer, catalysis, etc.">
+                <input type="text" id="matchInterests" placeholder="Enter your interests: polymer, catalysis, AI, etc.">
                 <button onclick="findMatches()" class="btn btn-secondary">Find Matches</button>
             </div>
         </div>
@@ -63,8 +73,11 @@
         <div class="lab-card" data-lab-id="{{ lab.id }}">
             <div class="lab-header">
                 <span class="lab-area">{{ lab.research_area }}</span>
+                <span class="lab-faculty">{{ lab.faculty }}</span>
                 {% if lab.language == 'english' %}
                 <span class="lab-lang"><i class="fas fa-globe"></i> English</span>
+                {% elif lab.language == 'both' %}
+                <span class="lab-lang"><i class="fas fa-globe"></i> JP+EN</span>
                 {% endif %}
             </div>
             

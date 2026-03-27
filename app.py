@@ -1,6 +1,7 @@
 """
-GradSchool Finder V2 - Main Flask Application
-Professional job-board style interface for Tokyo Tech Chemistry
+GradMatch V2 - Global Graduate School Lab Finder
+Professional job-board style interface for finding graduate school labs worldwide.
+Supports Japan (Tokyo Tech, Osaka University), Korea (SNU, KAIST), and more to come.
 """
 
 from flask import Flask, render_template, request, jsonify, session, redirect, url_for, flash
@@ -124,8 +125,12 @@ def index():
     cursor.execute('SELECT * FROM labs ORDER BY id LIMIT 6')
     recent_labs = [dict(row) for row in cursor.fetchall()]
     
+    # Get all faculties
+    cursor.execute('SELECT DISTINCT faculty FROM labs ORDER BY faculty')
+    all_faculties = [row['faculty'] for row in cursor.fetchall()]
+    
     # Get scholarships
-    cursor.execute('SELECT * FROM scholarships ORDER BY deadline LIMIT 3')
+    cursor.execute('SELECT * FROM scholarships ORDER BY deadline LIMIT 6')
     scholarships = [dict(row) for row in cursor.fetchall()]
     
     conn.close()
@@ -134,6 +139,7 @@ def index():
                          user=user, 
                          total_labs=total_labs,
                          recent_labs=recent_labs,
+                         all_faculties=all_faculties,
                          scholarships=scholarships)
 
 @app.route('/dashboard')
@@ -185,6 +191,7 @@ def labs():
     cursor = conn.cursor()
     
     # Get filters
+    faculty = request.args.get('faculty', '')
     area = request.args.get('area', '')
     dept = request.args.get('department', '')
     lang = request.args.get('language', '')
@@ -193,6 +200,10 @@ def labs():
     # Build query
     query = 'SELECT * FROM labs WHERE 1=1'
     params = []
+    
+    if faculty:
+        query += ' AND faculty = ?'
+        params.append(faculty)
     
     if area:
         query += ' AND research_area = ?'
@@ -215,6 +226,9 @@ def labs():
     labs = [dict(row) for row in cursor.fetchall()]
     
     # Get filter options
+    cursor.execute('SELECT DISTINCT faculty FROM labs ORDER BY faculty')
+    faculties = [row['faculty'] for row in cursor.fetchall()]
+    
     cursor.execute('SELECT DISTINCT research_area FROM labs ORDER BY research_area')
     areas = [row['research_area'] for row in cursor.fetchall()]
     
@@ -226,9 +240,10 @@ def labs():
     return render_template('labs.html',
                          user=user,
                          labs=labs,
+                         faculties=faculties,
                          areas=areas,
                          departments=departments,
-                         current_filters={'area': area, 'dept': dept, 'lang': lang, 'search': search})
+                         current_filters={'faculty': faculty, 'area': area, 'dept': dept, 'lang': lang, 'search': search})
 
 @app.route('/lab/<int:lab_id>')
 def lab_detail(lab_id):

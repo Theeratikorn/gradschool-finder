@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}{{ lab.name_en }} - GradSchool Finder{% endblock %}
+{% block title %}{{ lab.name_en }} - GradMatch{% endblock %}
 
 {% block content %}
 <div class="lab-detail-page">
     <div class="lab-detail-header">
         <div class="breadcrumb">
-            <a href="/labs">Labs</a> / <span>{{ lab.research_area }}</span>
+            <a href="/labs">Labs</a> / <a href="/labs?faculty={{ lab.faculty|urlencode }}">{{ lab.faculty }}</a> / <span>{{ lab.research_area }}</span>
         </div>
         
         <div class="lab-detail-actions">
@@ -34,9 +34,12 @@
         <div class="lab-main-info">
             <div class="lab-tags">
                 <span class="lab-area">{{ lab.research_area }}</span>
+                <span class="lab-faculty">{{ lab.faculty }}</span>
                 <span class="lab-dept">{{ lab.department }}</span>
                 {% if lab.language == 'english' %}
                 <span class="lab-lang"><i class="fas fa-globe"></i> English Available</span>
+                {% elif lab.language == 'both' %}
+                <span class="lab-lang"><i class="fas fa-globe"></i> Japanese + English</span>
                 {% endif %}
             </div>
             
@@ -74,6 +77,11 @@
         <aside class="lab-sidebar">
             <div class="sidebar-card">
                 <h3><i class="fas fa-info-circle"></i> Quick Info</h3>
+                
+                <div class="info-item">
+                    <span class="info-label">Faculty</span>
+                    <span class="info-value">{{ lab.faculty }}</span>
+                </div>
                 
                 <div class="info-item">
                     <span class="info-label">Department</span>
@@ -131,7 +139,7 @@
                     </div>
                     {% endif %}
                     
-                    {% if req.jepl_min %}
+                    {% if req.jlpt_min %}
                     <div class="req-item">
                         <span>JLPT Min</span>
                         <strong>{{ req.jlpt_min }}</strong>
@@ -159,8 +167,8 @@
                 <a href="{{ lab.website }}" target="_blank" class="btn btn-outline btn-block">
                     <i class="fas fa-globe"></i> Lab Website
                 </a>
-                <a href="https://admissions.isct.ac.jp" target="_blank" class="btn btn-outline btn-block">
-                    <i class="fas fa-graduation-cap"></i> Admissions
+                <a href="/labs" class="btn btn-outline btn-block">
+                    <i class="fas fa-search"></i> Browse More Labs
                 </a>
             </div>
         </aside>
